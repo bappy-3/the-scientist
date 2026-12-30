@@ -134,6 +134,8 @@ def configure(reply: str) -> Dict[str, Any]:
         chosen[key] = (a, b)
     for key, value in fixed.items():
         low, high = ranges[key]
+        if isinstance(value, list) and len(value) == 1:      # a small model often writes [2] for 2
+            value = value[0]
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
             raise Rejected("the fixed value {} of '{}' must be a number inside [{:g}, {:g}]".format(
                 str(value)[:20], key, low, high))
