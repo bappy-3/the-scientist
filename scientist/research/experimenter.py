@@ -117,7 +117,7 @@ def configure(reply: str) -> Dict[str, Any]:
         if key not in ranges:
             raise Rejected("{} has no input '{}'; its inputs are: {}".format(name, str(key)[:40], ", ".join(ranges)))
     fixed = {k: v for k, v in fixed.items() if k not in vary}
-    chosen, settled = {}, {}
+    chosen, settled, trimmed = {}, {}, []
     for key, span in vary.items():
         low, high = ranges[key]
         if key in WHOLE:
@@ -126,6 +126,9 @@ def configure(reply: str) -> Dict[str, Any]:
             a, b = (float(v) for v in span)
         except (TypeError, ValueError):
             raise Rejected("the range of '{}' must be two numbers, [low, high]".format(key))
+        if a < b and a < high and b > low and not low <= a < b <= high:     # partly outside: keep the part inside
+            trimmed.append("{}: [{:g}, {:g}] trimmed to [{:g}, {:g}]".format(key, a, b, max(a, low), min(b, high)))
+            a, b = max(a, low), min(b, high)
         if not low <= a < b <= high:
             raise Rejected("the range [{:g}, {:g}] of '{}' must rise and lie inside [{:g}, {:g}]".format(a, b, key, low, high))
         if b - a < 0.2 * (high - low):
@@ -144,7 +147,8 @@ def configure(reply: str) -> Dict[str, Any]:
     for key, p in signature(BLOCKS[name]).parameters.items():
         if key not in chosen:
             settled.setdefault(key, float(p.default))
-    return {"simulator": name, "vary": chosen, "fixed": settled, "output": plan["output"], "why": why}
+    return {"simulator": name, "vary": chosen, "fixed": settled, "output": plan["output"], "why": why,
+            "trimmed": trimmed}
 
 
 def _join(items: List[str]) -> str:

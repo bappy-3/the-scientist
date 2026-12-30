@@ -172,7 +172,7 @@ class Simulators(unittest.TestCase):
         plan = experimenter.configure(json.dumps(good))
         self.assertEqual(plan["fixed"], {"cooperation": 0.0, "wind": 0.0})
         for change, why in (({"simulator": "warp"}, "choose one of"), ({"output": "mass"}, "choose one of: speed"),
-                            ({"vary": {"growth": [0.5, 9]}}, "[0.1, 5]"), ({"vary": {"heat": [0, 1]}}, "its inputs are"),
+                            ({"vary": {"growth": [6, 9]}}, "[0.1, 5]"), ({"vary": {"heat": [0, 1]}}, "its inputs are"),
                             ({"vary": {"growth": [1, 1.1]}}, "too narrow"), ({"fixed": {"wind": 7}}, "[-0.2, 1]"),
                             ({"vary": ["growth"]}, "must look like"), ({"vary": {}}, "not 0")):
             with self.assertRaises(experimenter.Rejected) as caught:
