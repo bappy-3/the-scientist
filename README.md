@@ -1,5 +1,7 @@
 # The Scientist
 
+[![tests](https://github.com/bappy-3/the-scientist/actions/workflows/tests.yml/badge.svg)](https://github.com/bappy-3/the-scientist/actions/workflows/tests.yml)
+
 An autonomous scientist for ordinary computers. Give it something it can
 measure, and it works out the law behind it: it forms rival theories, chooses
 experiments, commits its predictions before looking, tries to refute its own
