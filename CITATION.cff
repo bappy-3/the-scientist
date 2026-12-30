@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use The Scientist in your work, please cite it."
+title: "The Scientist: a local-first autonomous research environment"
+type: software
+authors:
+  - name: "Al Mustafiz"
+repository-code: "https://github.com/bappy-3/the-scientist"
+license: PolyForm-Noncommercial-1.0.0
+version: 0.1.0
