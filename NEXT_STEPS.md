@@ -81,4 +81,4 @@ reproduce. See "Add a simulator" in [DOCUMENTATION.md](DOCUMENTATION.md).
 - The test model was kept in a temporary folder that the system may clear. If it is gone, follow "Set up a
   local model" in [DOCUMENTATION.md](DOCUMENTATION.md).
 - Run the tests before changing anything: `python -m unittest discover -s tests`. All passed when last run.
-- The project is not in git yet. Running `git init` and making a first commit would protect the work.
+- The code is at https://github.com/bappy-3/the-scientist.
