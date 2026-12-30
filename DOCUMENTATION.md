@@ -182,6 +182,7 @@ The model plans tasks and works through them with literature search, documents a
 |---|---|
 | `scientist` | Open a session |
 | `init`, `status` | Create a project, show progress |
+| `doctor` | Check the sandbox, model and network settings |
 | `discover FILE` | Find a law. Options: `--bench`, `--output`, `--budget`, `--seed`, `--formula`, `--consult`, `--resume E3` |
 | `verify E1` | Check that a discovery record is intact |
 | `research TOPIC` | Research a topic. Options: `--autonomous`, `--budget`, `--max-gaps` |
