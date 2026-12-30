@@ -267,7 +267,7 @@ scientist/
     reading.py    bulk reading, concepts, stated open problems
     gaps.py       missing links, ranking
     decide.py     scores and next steps
-    blocks.py     the ten simulators and their known results
+    blocks.py     the eleven simulators and their known results
     experimenter.py  planning, relevance check, trial runs
     effects.py    answers that need no formula
     paper.py      the write-up
@@ -337,7 +337,7 @@ scientist benchmark --seeds 3                 # discovery kernel
 
 - **It has not made a discovery.** Its best full run confirmed textbook knowledge.
 - With a 7B model it rarely plans an experiment that fits a real open problem.
-- Its simulators cover ten processes. Results describe the simulation, not nature.
+- Its simulators cover eleven processes. Results describe the simulation, not nature.
 - It does not check whether a result is already known.
 - It reads titles and abstracts in `research`, not full papers.
 - Its gap ranking is modest: 4% of its top picks were later taken up, against 1% at random.

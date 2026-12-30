@@ -255,6 +255,17 @@ def behaving_epidemic(transmission=0.5, recovery=0.25, caution=0.0, memory=0.0):
     return {"attack": float(1 - S), "peak": float(peak)}
 
 
+def group_contagion(pairwise=1.5, group=0.0, seeded=0.01):
+    """Spreading through pairs and through groups of three in a well-mixed
+    population (mean field of simplicial contagion). Time is in recovery times.
+    group: infection that needs two infected members of a group."""
+    share, dt = float(seeded), 0.05
+    for _ in range(8000):
+        share += dt * share * (-1 + (pairwise + group * share) * (1 - share))
+        share = min(max(share, 0.0), 1.0)
+    return {"endemic": share}
+
+
 def _cautious_size(r0: float, caution: float) -> float:
     """Final size when contact falls as 1 / (1 + caution * I), with no lag. From
     solving dI/dS = -1 + (1 + caution * I) / (r0 * S) exactly; for caution > r0."""
@@ -364,6 +375,16 @@ CATALOGUE = {
                    "SIR peak 1 - (1 + ln R0) / R0"),
                   (dict(transmission=0.5, recovery=0.25, caution=50), "attack", lambda: _cautious_size(2, 50), 0.015,
                    "exact solution when caution follows the cases without delay")]},
+    "group_contagion": {
+        "about": "higher-order interactions: spreading of disease, opinion or behaviour through groups as well as "
+                 "pairs; sudden jumps and dependence on how it started",
+        "ranges": {"pairwise": (0.1, 3), "group": (0, 8), "seeded": (0.001, 0.8)},
+        "outputs": ["endemic"],
+        "known": [(dict(pairwise=2), "endemic", lambda: 0.5, 0.002, "pairs only: 1 - 1 / strength"),
+                  (dict(pairwise=0.8, group=4, seeded=0.6), "endemic", lambda: (3.2 + math.sqrt(3.2 ** 2 - 3.2)) / 8,
+                   0.002, "upper stationary state with groups (Iacopini et al. 2019)"),
+                  (dict(pairwise=0.8, group=4, seeded=0.01), "endemic", lambda: 0.0, 0.002,
+                   "a small seed dies out in the bistable region")]},
 }
 WORDS = {
     "contacts": "contacts per person", "infection": "chance of infection per contact per step",
@@ -394,10 +415,13 @@ WORDS = {
     "excess_error": "error on unseen data beyond the noise", "test_error": "error on unseen data",
     "caution": "how strongly people avoid contact when cases are high",
     "memory": "delay in days before people notice the number of cases",
+    "pairwise": "strength of spreading between pairs", "group": "strength of spreading through groups of three",
+    "seeded": "share infected at the start",
 }
 WHOLE = {"servers"}          # steps of one: may be fixed, not varied
 BLOCKS = {f.__name__: f for f in (epidemic, travelling_epidemic, random_walk, reaction_front, oscillators, percolation,
-                                  predator_prey, waiting_line, learner, behaving_epidemic)}
+                                  predator_prey, waiting_line, learner, behaving_epidemic,
+                                  group_contagion)}
 
 
 def validate(name: str):
