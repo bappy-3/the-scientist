@@ -134,7 +134,7 @@ You give a topic, not a question. It then:
 3. **Decides** which to pursue. Each gap gets a score for promise, openness, whether this computer
    can answer it, stated need and meaning. The paper shows the whole table, the reason, and how
    often the choice survives when the weights are changed at random.
-4. **Experiments**: picks one of nine built-in simulators and decides what to vary and measure, or
+4. **Experiments**: picks one of ten built-in simulators and decides what to vary and measure, or
    leaves the problem if none fits. The experiment must pass every gate below before the discovery
    kernel gets it.
 5. **Reacts**: repeats any formula it finds with fresh measurements and drops it if the repeat
@@ -149,7 +149,7 @@ Steps 1, 2, 3 and 6 work without a language model, but judging meaning and plann
 need one. Without a model the outcome is a proposal. A 7B model on a CPU is enough to run it, slowly.
 
 The simulators cover epidemics on networks and between towns, random walks, invasion fronts,
-synchronisation, percolation, predators and prey, queues, and learning from data. Before each use,
+synchronisation, percolation, behaviour that reacts to an outbreak, predators and prey, queues, and learning from data. Before each use,
 the chosen one must reproduce known theory on your computer (final epidemic size, Fisher wave speed,
 the Kuramoto transition and so on). The model writes no physics, and the question in the paper is
 worded from what was really varied. A relevance check breaks the open problem into parts and refuses
