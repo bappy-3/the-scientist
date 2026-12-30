@@ -222,6 +222,7 @@ def parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command")
     sub.add_parser("init", help="make this folder a research project")
     sub.add_parser("status", help="show progress")
+    sub.add_parser("simulators", help="list the tested simulators research mode uses")
     sub.add_parser("doctor", help="check what works on this computer")
     sub.add_parser("pause", help="stop a run after its current step")
     r = sub.add_parser("resume", help="continue pending tasks")
@@ -318,6 +319,17 @@ def doctor() -> str:
         "discover works without a model or internet."])
 
 
+def simulators() -> str:
+    """The tested simulators research mode can choose from."""
+    from .research.blocks import CATALOGUE
+    out = []
+    for name, entry in CATALOGUE.items():
+        out += [name, "  " + entry["about"],
+                "  inputs:  " + ", ".join("{} [{:g} to {:g}]".format(k, *v) for k, v in entry["ranges"].items()),
+                "  outputs: " + ", ".join(entry["outputs"])]
+    return "\n".join(out)
+
+
 def dispatch(args: argparse.Namespace) -> int:
     cmd, auto = args.command, args.yes_run_code
     if cmd == "init":
@@ -334,6 +346,8 @@ def dispatch(args: argparse.Namespace) -> int:
             print(json.dumps(config.load(path), indent=2))
     elif cmd == "doctor":
         print(doctor())
+    elif cmd == "simulators":
+        print(simulators())
     elif cmd is None:
         session(open_project(create=True), auto)
     elif cmd == "benchmark":
