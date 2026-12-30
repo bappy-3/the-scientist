@@ -94,6 +94,15 @@ def menu() -> str:
     return CHOOSE.format("\n".join(out))
 
 
+def _named(given: Dict[str, Any], ranges: Dict[str, Any]) -> Dict[str, Any]:
+    """Accept an input's description as its name: contacts_per_person is contacts.
+    Only an exact match counts; nothing is guessed."""
+    def plain(text: Any) -> str:
+        return str(text).split(",")[0].strip().lower().replace(" ", "_")
+    described = {plain(WORDS[k]): k for k in ranges}
+    return {(k if k in ranges else described.get(plain(k), k)): v for k, v in given.items()}
+
+
 def configure(reply: str) -> Dict[str, Any]:
     """Check the model's choice against the catalogue. Says exactly what is wrong."""
     from ..engine import extract_json
@@ -113,6 +122,7 @@ def configure(reply: str) -> Dict[str, Any]:
         raise Rejected('"vary" must look like {"input": [low, high]} and "fixed" like {"input": value}')
     if not 1 <= len(vary) <= 3:
         raise Rejected("vary 2 or 3 inputs, not {}".format(len(vary)))
+    vary, fixed = _named(vary, ranges), _named(fixed, ranges)
     for key in list(vary) + list(fixed):
         if key not in ranges:
             raise Rejected("{} has no input '{}'; its inputs are: {}".format(name, str(key)[:40], ", ".join(ranges)))
