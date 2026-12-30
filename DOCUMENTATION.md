@@ -184,7 +184,7 @@ The model plans tasks and works through them with literature search, documents a
 | `init`, `status` | Create a project, show progress |
 | `doctor` | Check the sandbox, model and network settings |
 | `discover FILE` | Find a law. Options: `--bench`, `--output`, `--budget`, `--seed`, `--formula`, `--consult`, `--resume E3` |
-| `verify E1` | Check that a discovery record is intact |
+| `verify E1`, `verify TOPIC` | Check that a discovery or research record is intact |
 | `research TOPIC` | Research a topic. Options: `--autonomous`, `--budget`, `--max-gaps` |
 | `run OBJECTIVE` | Plan and work. Option: `--plan-only` |
 | `pause`, `resume` | Stop after the current step, continue |

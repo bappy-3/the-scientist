@@ -194,6 +194,21 @@ def verify(project: Project, experiment: int) -> str:
             .format(len(ledger.entries), sum(e["purpose"] == "confirm" for e in ledger.of("observe")), ledger.head))
 
 
+def verify_research(project: Project, topic: str) -> str:
+    """Check the record of a research run, named by its topic."""
+    import re
+    from .discovery.ledger import Ledger, LedgerError
+    slug = re.sub(r"[^a-z0-9]+", "-", topic.lower()).strip("-")[:40]
+    path = project.root / "research" / slug / "ledger.jsonl"
+    if not slug or not path.exists():
+        raise ToolError("No research record for '{}'".format(topic))
+    try:
+        ledger = Ledger(path)
+    except LedgerError as exc:
+        raise ToolError("NOT INTACT: {}".format(exc))
+    return "Intact: {} entries.\nFinal hash {}".format(len(ledger.entries), ledger.head)
+
+
 def session(project: Project, auto: bool) -> None:
     print("The Scientist {}\n\n{}\n\n/help for commands.".format(__version__, status(project)))
     while True:
@@ -250,7 +265,7 @@ def parser() -> argparse.ArgumentParser:
     d.add_argument("--consult", action="store_true", help="also ask the configured model for hypotheses")
     d.add_argument("--resume", help="continue a given discovery, for example E3")
     v = sub.add_parser("verify", help="check that a discovery record is intact")
-    v.add_argument("experiment", help="for example E1")
+    v.add_argument("experiment", help="for example E1, or a research topic")
     b = sub.add_parser("benchmark", help="measure the kernel on known laws and on noise")
     b.add_argument("--suite", choices=["dev", "heldout"], default="heldout")
     b.add_argument("--seeds", type=int, default=1)
@@ -382,7 +397,9 @@ def dispatch(args: argparse.Namespace) -> int:
         elif cmd == "report":
             print("Wrote", report.build(project))
         elif cmd == "verify":
-            print(verify(project, number(args.experiment)))
+            name = args.experiment
+            is_experiment = name.lstrip("Ee").isdigit()
+            print(verify(project, number(name)) if is_experiment else verify_research(project, name))
         elif cmd == "reproduce":
             experiment = number(args.experiment)
             folder = project.store.row("SELECT dir FROM experiments WHERE id=?", (experiment,))
