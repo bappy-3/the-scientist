@@ -306,6 +306,8 @@ class Loop(unittest.TestCase):
         self.assertEqual({o["status"] for o in outcomes}, {"out_of_reach"})
         self.assertIn("leaves out: membrane tension", outcomes[0]["reason"])
         self.assertIn("claims nothing", path.read_text())
+        self.assertIn("questions could be answered", path.read_text().splitlines()[0])
+        self.assertNotIn("under controlled conditions", path.read_text())
         self.assertEqual(self.project.store.rows("SELECT * FROM experiments"), [])
 
     def test_changes_direction_when_no_experiment_works(self):
