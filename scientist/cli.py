@@ -229,6 +229,12 @@ def session(project: Project, auto: bool) -> None:
             print("\nStopped.")
 
 
+def positive(value: str) -> int:
+    if not value.isdigit() or int(value) < 1:
+        raise argparse.ArgumentTypeError("needs a whole number of 1 or more, not " + value)
+    return int(value)
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="scientist", description="A persistent, local-first research environment.")
     p.add_argument("--version", action="version", version=__version__)
@@ -254,13 +260,13 @@ def parser() -> argparse.ArgumentParser:
     a.add_argument("topic")
     a.add_argument("--autonomous", action="store_true",
                    help="run its own sandboxed experiments without asking each time")
-    a.add_argument("--budget", type=int, default=80, help="most measurements per experiment (default 80)")
-    a.add_argument("--max-gaps", type=int, default=3, help="most questions to try (default 3)")
+    a.add_argument("--budget", type=positive, default=80, help="most measurements per experiment (default 80)")
+    a.add_argument("--max-gaps", type=positive, default=3, help="most questions to try (default 3)")
     d = sub.add_parser("discover", help="find the law behind an experiment, on its own (no model needed)")
     d.add_argument("file", nargs="?", help="experiment .py or data .csv; omit to continue the last one")
     d.add_argument("--bench", action="store_true", help="you make the measurements it asks for")
     d.add_argument("--output", default="", help="for a .csv: the column to explain")
-    d.add_argument("--budget", type=int, default=80, help="most measurements to use (default 80)")
+    d.add_argument("--budget", type=positive, default=80, help="most measurements to use (default 80)")
     d.add_argument("--seed", type=int, default=0)
     d.add_argument("--formula", action="append", help='your own hypothesis, for example "A*x/(K+x)"')
     d.add_argument("--consult", action="store_true", help="also ask the configured model for hypotheses")
@@ -269,7 +275,7 @@ def parser() -> argparse.ArgumentParser:
     v.add_argument("experiment", help="for example E1, or a research topic")
     b = sub.add_parser("benchmark", help="measure the kernel on known laws and on noise")
     b.add_argument("--suite", choices=["dev", "heldout"], default="heldout")
-    b.add_argument("--seeds", type=int, default=1)
+    b.add_argument("--seeds", type=positive, default=1)
     b.add_argument("--compare-random", action="store_true", help="also run with randomly chosen measurements")
     sub.add_parser("report", help="write manuscript/report.md and references.bib")
     rep = sub.add_parser("reproduce", help="rerun an experiment and compare")
