@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, config, models, report
+from . import __version__, config, models, report, sandbox
 from .engine import Engine
 from .project import Project, find_root
 from .tools import ToolError, Toolbox, reproduce
@@ -222,6 +222,7 @@ def parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command")
     sub.add_parser("init", help="make this folder a research project")
     sub.add_parser("status", help="show progress")
+    sub.add_parser("doctor", help="check what works on this computer")
     sub.add_parser("pause", help="stop a run after its current step")
     r = sub.add_parser("resume", help="continue pending tasks")
     r.add_argument("--max-tasks", type=int)
@@ -297,6 +298,26 @@ def find(project: Project, query: str, folder) -> None:
                 print("{} C{} [{}] {}".format(root.name, claim["id"], claim["status"], claim["text"]))
 
 
+def doctor() -> str:
+    """What works on this computer. Reads settings only; nothing is created or sent."""
+    root = find_root(Path.cwd())
+    cfg = config.load(root / ".scientist" / "config.json" if root else Path("/nonexistent"))
+    here = root or Path.cwd()
+    box = sandbox.isolation(here, here)[1]
+    try:
+        models.create(cfg)
+        model = "{} {} (not contacted)".format(cfg["provider"], cfg["model"])
+    except models.ModelError:
+        model = "not set up"
+    return "\n".join([
+        "Python:   {}".format(sys.version.split()[0]),
+        "Project:  {}".format(root or "none here"),
+        "Sandbox:  {}".format(box if box != "none" else "NONE: --autonomous will not start"),
+        "Model:    {}".format(model),
+        "Network:  {}".format("offline" if cfg["offline"] else "literature search allowed"),
+        "discover works without a model or internet."])
+
+
 def dispatch(args: argparse.Namespace) -> int:
     cmd, auto = args.command, args.yes_run_code
     if cmd == "init":
@@ -311,6 +332,8 @@ def dispatch(args: argparse.Namespace) -> int:
             root = find_root(Path.cwd())
             path = root / ".scientist" / "config.json" if root else Path("/nonexistent")
             print(json.dumps(config.load(path), indent=2))
+    elif cmd == "doctor":
+        print(doctor())
     elif cmd is None:
         session(open_project(create=True), auto)
     elif cmd == "benchmark":
