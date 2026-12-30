@@ -238,6 +238,34 @@ def learner(samples=60.0, features=10.0, noise=0.5, learning_rate=0.1, passes=40
             "excess_error": float(((w - truth) ** 2).sum(axis=1).mean())}
 
 
+def behaving_epidemic(transmission=0.5, recovery=0.25, caution=0.0, memory=0.0):
+    """Infection in a well-mixed population that avoids contact when it sees many
+    cases. caution: how strongly people react. memory: how many days their
+    picture of the outbreak lags behind it."""
+    dt, t = 0.1, 0.0
+    S, I = 1 - 1e-4, 1e-4
+    seen, peak = I, I
+    while t < 4000 and I > 1e-6:
+        force = transmission / (1 + caution * seen)
+        new = min(S * (1 - math.exp(-force * I * dt)), S)
+        S, I = S - new, I + new - recovery * I * dt
+        seen = I if memory < dt else seen + (I - seen) * dt / memory
+        peak = max(peak, I)
+        t += dt
+    return {"attack": float(1 - S), "peak": float(peak)}
+
+
+def _cautious_size(r0: float, caution: float) -> float:
+    """Final size when contact falls as 1 / (1 + caution * I), with no lag. From
+    solving dI/dS = -1 + (1 + caution * I) / (r0 * S) exactly; for caution > r0."""
+    r, a = 1 / r0, caution / r0
+    c = 1 / (1 - a) + r / a
+    s = 0.5
+    for _ in range(200):
+        s = (1 - a) * (c * s ** a - r / a)
+    return 1 - s
+
+
 def _final_size(r0: float) -> float:
     s = 0.5
     for _ in range(200):
@@ -325,6 +353,17 @@ CATALOGUE = {
                    lambda: 0.25 * 10 / 49, 0.004, "least squares: noise^2 * d / (n - d - 1)"),
                   (dict(samples=100, features=10, noise=0.05, learning_rate=0.005, passes=5), "excess_error",
                    lambda: (1 - 0.005) ** 10, 0.02, "barely trained: the error is almost all still there")]},
+    "behaving_epidemic": {
+        "about": "feedback between an outbreak and human behaviour: distancing or caution that rises with cases, "
+                 "delayed reaction",
+        "ranges": {"transmission": (0.2, 1), "recovery": (0.05, 0.5), "caution": (0, 100), "memory": (0, 40)},
+        "outputs": ["attack", "peak"],
+        "known": [(dict(transmission=0.5, recovery=0.25), "attack", lambda: _final_size(2), 0.01,
+                   "final-size equation when nobody reacts"),
+                  (dict(transmission=0.5, recovery=0.25), "peak", lambda: 0.5 - math.log(2) / 2, 0.005,
+                   "SIR peak 1 - (1 + ln R0) / R0"),
+                  (dict(transmission=0.5, recovery=0.25, caution=50), "attack", lambda: _cautious_size(2, 50), 0.015,
+                   "exact solution when caution follows the cases without delay")]},
 }
 WORDS = {
     "contacts": "contacts per person", "infection": "chance of infection per contact per step",
@@ -353,10 +392,12 @@ WORDS = {
     "samples": "training examples", "features": "number of features", "noise": "noise in the labels",
     "learning_rate": "learning rate", "passes": "training steps", "shrinkage": "weight decay",
     "excess_error": "error on unseen data beyond the noise", "test_error": "error on unseen data",
+    "caution": "how strongly people avoid contact when cases are high",
+    "memory": "delay in days before people notice the number of cases",
 }
 WHOLE = {"servers"}          # steps of one: may be fixed, not varied
 BLOCKS = {f.__name__: f for f in (epidemic, travelling_epidemic, random_walk, reaction_front, oscillators, percolation,
-                                  predator_prey, waiting_line, learner)}
+                                  predator_prey, waiting_line, learner, behaving_epidemic)}
 
 
 def validate(name: str):
