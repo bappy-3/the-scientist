@@ -182,7 +182,7 @@ The model plans tasks and works through them with literature search, documents a
 |---|---|
 | `scientist` | Open a session |
 | `init`, `status` | Create a project, show progress |
-| `doctor` | Check the sandbox, model and network settings |
+| `doctor` | Check the sandbox, model and network settings. `--model` also sends the model a test message |
 | `simulators` | List the tested simulators, their inputs and outputs |
 | `discover FILE` | Find a law. Options: `--bench`, `--output`, `--budget`, `--seed`, `--formula`, `--consult`, `--resume E3` |
 | `verify E1`, `verify TOPIC` | Check that a discovery or research record is intact |

@@ -238,7 +238,8 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("init", help="make this folder a research project")
     sub.add_parser("status", help="show progress")
     sub.add_parser("simulators", help="list the tested simulators research mode uses")
-    sub.add_parser("doctor", help="check what works on this computer")
+    doc = sub.add_parser("doctor", help="check what works on this computer")
+    doc.add_argument("--model", action="store_true", help="also send the model a short test message")
     sub.add_parser("pause", help="stop a run after its current step")
     r = sub.add_parser("resume", help="continue pending tasks")
     r.add_argument("--max-tasks", type=int)
@@ -314,17 +315,24 @@ def find(project: Project, query: str, folder) -> None:
                 print("{} C{} [{}] {}".format(root.name, claim["id"], claim["status"], claim["text"]))
 
 
-def doctor() -> str:
-    """What works on this computer. Reads settings only; nothing is created or sent."""
+def doctor(contact: bool = False) -> str:
+    """What works on this computer. Nothing is created, and nothing is sent unless
+    contact is set: then the configured model gets one short test message."""
     root = find_root(Path.cwd())
     cfg = config.load(root / ".scientist" / "config.json" if root else Path("/nonexistent"))
     here = root or Path.cwd()
     box = sandbox.isolation(here, here)[1]
     try:
-        models.create(cfg)
+        adapter = models.create(cfg)
         model = "{} {} (not contacted)".format(cfg["provider"], cfg["model"])
     except models.ModelError:
-        model = "not set up"
+        adapter, model = None, "not set up"
+    if contact and adapter:
+        try:
+            adapter.complete("Reply with one word.", [{"role": "user", "content": "Say ready."}])
+            model = "{} {} (answered)".format(cfg["provider"], cfg["model"])
+        except models.ModelError as exc:
+            model = "did not answer: {}".format(str(exc)[:200])
     return "\n".join([
         "Python:   {}".format(sys.version.split()[0]),
         "Project:  {}".format(root or "none here"),
@@ -360,7 +368,7 @@ def dispatch(args: argparse.Namespace) -> int:
             path = root / ".scientist" / "config.json" if root else Path("/nonexistent")
             print(json.dumps(config.load(path), indent=2))
     elif cmd == "doctor":
-        print(doctor())
+        print(doctor(args.model))
     elif cmd == "simulators":
         print(simulators())
     elif cmd is None:
