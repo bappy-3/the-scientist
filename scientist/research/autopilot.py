@@ -247,11 +247,14 @@ class Autopilot:
                     raise experimenter.NoBlock(objection)
                 raise experimenter.Rejected(objection + ". Vary an input that is this very thing, or reply with "
                                             "simulator \"none\" if no simulator has it")
+            for note in plan["trimmed"]:
+                self.say("  " + note)
             code = experimenter.assemble(plan)
             passed = test(code, True)
             passed["controls"] = experimenter.proven(plan["simulator"])
             return dict(experimenter.inspect(code), code=code, rejected=rejected, simulator=plan["simulator"],
-                        fixed=plan["fixed"], why=plan["why"], **passed)
+                        fixed=plan["fixed"], why=plan["why"],
+                        trimmed=plan["trimmed"], **passed)
 
         def written(reply: str) -> Dict[str, Any]:
             code = experimenter.extract(reply)
