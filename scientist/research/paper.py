@@ -41,6 +41,9 @@ def write(pilot: Any, field: Field, options: List[Dict[str, Any]], tried: List[D
     corpus, designs = pilot.ledger.of("read")[0], {d["key"]: d for d in pilot.ledger.of("design")}
     design = designs.get(str(len(tried)), {})
     title = design.get("question") or "{} and {} in {}".format(final["a"].capitalize(), final["b"], field.topic)
+    nothing = len(tried) > 1 and all(o["result"]["status"] in ("out_of_reach", "rejected") for o in tried)
+    if nothing:
+        title = "{}: none of {} questions could be answered".format(field.topic.capitalize(), len(tried))
     verdict, report, tested = None, "", None
     answered = result["status"] == "answered"
     if result.get("experiment"):
@@ -57,9 +60,17 @@ def write(pilot: Any, field: Field, options: List[Dict[str, Any]], tried: List[D
     out = ["# " + title, "", "Written by The Scientist, {}. Not peer reviewed. {}".format(
         datetime.date.today().isoformat(), "It worked without asking for approval of its steps."
         if pilot.autonomous else "A person approved the code it ran."), "", "## Summary", ""]
-    out.append("From {} papers on {} ({} to {}), the system listed {} candidate gaps and chose "
-               "to study **{}**. {}".format(corpus["papers"], field.topic, corpus["years"][0], corpus["years"][1],
-                                            len(options), final["label"], STATUS[result["status"]]))
+    if nothing:
+        unreached = sum(o["result"]["status"] == "out_of_reach" for o in tried)
+        out.append("From {} papers on {} ({} to {}), the system listed {} candidate gaps and examined {}. "
+                   "{} were out of reach of its simulators and {} got no plan that passed its checks. It ran no "
+                   "experiment and claims nothing. In each case the question stays open.".format(
+                       corpus["papers"], field.topic, corpus["years"][0], corpus["years"][1], len(options),
+                       len(tried), unreached, len(tried) - unreached))
+    else:
+        out.append("From {} papers on {} ({} to {}), the system listed {} candidate gaps and chose "
+                   "to study **{}**. {}".format(corpus["papers"], field.topic, corpus["years"][0], corpus["years"][1],
+                                                len(options), final["label"], STATUS[result["status"]]))
     if verdict and answered:
         if result["replicated"]:
             out.append("In its simulation it found `{} = {}`, and an independent repeat agreed.".format(
@@ -70,7 +81,7 @@ def write(pilot: Any, field: Field, options: List[Dict[str, Any]], tried: List[D
                 _names(["more {} {} {}".format(words(e["input"]), e["said"], words(opened["output"])) for e in good])))
     themes = field.concepts[:10]
     out += ["", "## The field", "", "The most established concepts are {}.".format(_names(themes)), "",
-            "## The gap", ""]
+            "## The last question examined" if nothing else "## The gap", ""]
     if final["kind"] == "stated":
         paper = field.papers[final["quotes"][0]["paper"]]
         out += ["Researchers stated this open problem themselves in {}:".format(paper["year"]), ""]
@@ -124,10 +135,8 @@ def write(pilot: Any, field: Field, options: List[Dict[str, Any]], tried: List[D
                 "The model also chose these controls, so they guard against coding errors, not against a wrong theory.",
                 "", "```python", design["code"].rstrip(), "```"]
     else:
-        out += ["No experiment was run. To test this question, someone needs to vary {} under controlled conditions, "
-                "measure {}, and hold {} fixed. For a bench, describe the variables in a file and run "
-                "`scientist discover FILE --bench`; it will choose each measurement.".format(
-                    final["a"], final["b"], _names(final["bridges"][:3]))]
+        out += ["No experiment was run, so there is no result. To test a question yourself, describe its variables "
+                "in a file and run `scientist discover FILE --bench`; it will choose each measurement."]
     if design.get("code"):
         out += ["", "The experiment covers only what it varies: {}. Any other part of the gap quoted above was not tested.".format(
             _names([words(n) for n in opened["variables"]]))]
