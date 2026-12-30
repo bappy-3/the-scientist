@@ -1,0 +1,68 @@
+[
+ {
+  "topic": "lithium-ion battery",
+  "pairs": 26744,
+  "random": 0.006842656296739456,
+  "auc": 0.8355160602576233,
+  "auc_popular": 0.8204763424248914,
+  "top50": 0.08,
+  "top50_popular": 0.02,
+  "top200": 0.05,
+  "top200_popular": 0.025
+ },
+ {
+  "topic": "coral bleaching",
+  "pairs": 23236,
+  "random": 0.013427440179032536,
+  "auc": 0.7128339910249699,
+  "auc_popular": 0.6895152991602128,
+  "top50": 0.08,
+  "top50_popular": 0.0,
+  "top200": 0.06,
+  "top200_popular": 0.02
+ },
+ {
+  "topic": "image segmentation",
+  "pairs": 29347,
+  "random": 0.003952703853886258,
+  "auc": 0.7956699547834786,
+  "auc_popular": 0.7606997000114427,
+  "top50": 0.0,
+  "top50_popular": 0.04,
+  "top200": 0.015,
+  "top200_popular": 0.02
+ },
+ {
+  "topic": "antibiotic resistance",
+  "pairs": 25988,
+  "random": 0.012005541018931814,
+  "auc": 0.8178633094459158,
+  "auc_popular": 0.8088364970180674,
+  "top50": 0.0,
+  "top50_popular": 0.02,
+  "top200": 0.06,
+  "top200_popular": 0.03
+ },
+ {
+  "topic": "earthquake prediction",
+  "pairs": 28230,
+  "random": 0.0036840240878498053,
+  "auc": 0.8836930242480268,
+  "auc_popular": 0.81800202659461,
+  "top50": 0.04,
+  "top50_popular": 0.04,
+  "top200": 0.05,
+  "top200_popular": 0.03
+ },
+ {
+  "topic": "photocatalysis",
+  "pairs": 25428,
+  "random": 0.01789366053169734,
+  "auc": 0.7665222616249725,
+  "auc_popular": 0.7494715831559623,
+  "top50": 0.04,
+  "top50_popular": 0.04,
+  "top200": 0.06,
+  "top200_popular": 0.075
+ }
+]

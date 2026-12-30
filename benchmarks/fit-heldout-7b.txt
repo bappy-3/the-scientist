@@ -1,0 +1,15 @@
+ok  does not ['contacts', 'hubs'] the experiment leaves out: traffic-driven epidemic spreading; correlated networks
+ok  does not ['coupling', 'spread'] the experiment leaves out: network behaviour; dynamical richness of neural networks
+BAD does not ['coupling', 'linked'] 
+ok  does not ['occupancy', 'correlation'] the experiment leaves out: superconducting phase transition; percolation characteristics
+ok  does not ['prey_growth', 'predator_death'] the experiment leaves out: warming; dispersal
+ok  does not ['hunting', 'prey_growth'] the check gave no usable answer
+ok  does not ['samples', 'noise'] the experiment leaves out: generalization across time
+BAD fits     ['growth', 'diffusion'] the experiment leaves out: collective cell migration; impact of cell proliferation on collective cell migration; impact of collective cell migration on cell proliferation
+BAD fits     ['hubs', 'vaccinated'] the experiment leaves out: benefit of vaccination for outbreak size
+ok  fits     ['cooperation', 'growth'] 
+ok  fits     ['shrinkage', 'noise', 'samples'] 
+BAD fits     ['persistence', 'steps'] the experiment leaves out: how far they spread
+ok  fits     ['handling', 'capacity'] 
+ok  does not ['infection', 'recovery'] the experiment leaves out: immunity that fades
+heldout: accepts 3/6 plans that fit, refuses 7/8 that do not, 487 s

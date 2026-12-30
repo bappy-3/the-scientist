@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "the-scientist"
+version = "0.1.0"
+description = "An autonomous scientist for ordinary computers: it experiments, tests its own theories, and remembers."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["pypdf>=4", "numpy>=1.22"]
+
+[project.scripts]
+scientist = "scientist.cli:main"
+
+[tool.setuptools]
+packages = ["scientist", "scientist.discovery", "scientist.research"]

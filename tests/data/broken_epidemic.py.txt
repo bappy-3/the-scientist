@@ -1,0 +1,49 @@
+# QUESTION: How does the final proportion of recovered individuals in an SIRS model depend on the initial susceptible population size, the infection rate, and the recovery rate?
+# MECHANISM: The experiment simulates the spread of an infection in a closed population using the Susceptible-Infected-Recovered (SIR) model to observe how changes in the initial susceptible population size, the infection rate, and the recovery rate affect the final proportion of recovered individuals.
+
+import random
+import statistics
+
+VARIABLES = {
+    "initial_susceptible": (100, 500),
+    "infection_rate": (0.01, 0.05),
+    "recovery_rate": (0.1, 0.2)
+}
+
+OUTPUT = "final_recovered"
+
+def experiment(initial_susceptible, infection_rate, recovery_rate):
+    # Convert inputs to integers
+    initial_susceptible = int(initial_susceptible)
+    
+    # Simulation parameters
+    population_size = initial_susceptible + 100  # Assuming a fixed population size of 500 for simplicity
+    initial_infected = random.randint(1, 10)
+    time_steps = 100
+    
+    # Initialize states
+    susceptible = initial_susceptible - initial_infected
+    infected = initial_infected
+    recovered = 0
+    
+    # Simulation loop
+    for _ in range(time_steps):
+        if susceptible > 0 and infected > 0:
+            new_infections = random.choices([1, 0], [infection_rate * infected / population_size, 1 - infection_rate * infected / population_size])[0]
+            new_recoveries = random.choices([1, 0], [recovery_rate * infected / population_size, 1 - recovery_rate * infected / population_size])[0]
+            
+            susceptible -= new_infections
+            infected += new_infections - new_recoveries
+            recovered += new_recoveries
+    
+    # Calculate final proportion of recovered individuals
+    final_recovered = recovered / population_size
+    
+    return final_recovered
+
+# Run the experiment multiple times to get a stable output
+num_runs = 100
+results = [experiment(**{name: random.uniform(low, high) for name, (low, high) in VARIABLES.items()}) for _ in range(num_runs)]
+final_result = statistics.mean(results)
+
+print(final_result)
