@@ -5,7 +5,7 @@ measure, and it works out the law behind it: it forms rival theories, chooses
 experiments, commits its predictions before looking, tries to refute its own
 best idea, and says "unknown" when that is the truth.
 
-[Documentation](DOCUMENTATION.md) | [Next steps](NEXT_STEPS.md)
+[Documentation](DOCUMENTATION.md) | [Architecture](docs/ARCHITECTURE.md) | [Next steps](NEXT_STEPS.md) | [Contribute](CONTRIBUTING.md) | [License: noncommercial](COMMERCIAL.md)
 
 The core needs **no language model, no GPU and no internet**. It runs on a CPU.
 
@@ -83,6 +83,8 @@ Raw results are in [benchmarks/](benchmarks/). Rerun with `scientist benchmark -
 Python 3.9 or newer.
 
 ```bash
+git clone https://github.com/bappy-3/the-scientist.git
+cd the-scientist
 python3 -m venv .venv
 .venv/bin/pip install --upgrade pip
 .venv/bin/pip install -e .
@@ -311,10 +313,18 @@ Scheduled or background execution (a run lives as long as its terminal),
 parallel tasks, multiple agents, per-experiment dependency environments, OCR,
 data-leakage checks, LaTeX output, distributed execution.
 
-## Develop
+## Contribute
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [the architecture](docs/ARCHITECTURE.md) and
+[the next steps](NEXT_STEPS.md).
 
 ```bash
+pip install -e ".[dev]"
 python -m unittest discover -s tests
 ```
 
-MIT licence.
+## License
+
+**Free for noncommercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Commercial use
+needs permission from the owner: see [COMMERCIAL.md](COMMERCIAL.md). The source is public, but because
+commercial use is restricted this is "source-available", not "open source" in the OSI sense.

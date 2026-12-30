@@ -14,7 +14,7 @@ from typing import Any, Callable, Dict, List, Tuple
 from . import __version__
 
 Paper = Dict[str, Any]
-AGENT = "the-scientist/{} (open-source research tool)".format(__version__)
+AGENT = "the-scientist/{} (noncommercial research tool)".format(__version__)
 _last_arxiv = [0.0]
 
 

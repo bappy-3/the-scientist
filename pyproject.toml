@@ -8,8 +8,21 @@ version = "0.1.0"
 description = "An autonomous scientist for ordinary computers: it experiments, tests its own theories, and remembers."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = { file = "LICENSE.md" }
+authors = [{ name = "Al Mustafiz" }]
+classifiers = [
+  "License :: Free for non-commercial use",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering",
+]
 dependencies = ["pypdf>=4", "numpy>=1.22"]
+
+[project.optional-dependencies]
+dev = ["pyflakes"]
+
+[project.urls]
+Source = "https://github.com/bappy-3/the-scientist"
+Issues = "https://github.com/bappy-3/the-scientist/issues"
 
 [project.scripts]
 scientist = "scientist.cli:main"
